@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>ARJO Clip</title>
+<link rel="icon" href="../assets/icon-64.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="menuBtn" class="icon-btn" aria-label="Open menu" aria-expanded="false" title="Menu (M)">☰</button>
+  <img class="brand-icon" src="../assets/icon-64.png" alt="">
+  <div class="brand-text">
+    <h1>ARJO Clip</h1>
+    <p id="statusLine">Clipboard history, on this device only</p>
+  </div>
+  <button id="pauseBtn" class="btn btn-ghost" title="Pause or resume clipboard capture (Ctrl+Shift+P)">Pause capture</button>
+</header>
+
+<div id="backdrop" class="backdrop" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Menu">
+  <div class="drawer-head">
+    <img class="brand-icon" src="../assets/icon-64.png" alt="">
+    <strong>ARJO Clip</strong>
+    <button id="drawerClose" class="icon-btn" aria-label="Close menu">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <button data-view="history" class="nav-item is-active">History</button>
+    <button data-view="snippets" class="nav-item">Snippets</button>
+    <button data-view="transform" class="nav-item">Transform</button>
+    <button data-view="stats" class="nav-item">Stats</button>
+    <button data-view="settings" class="nav-item">Settings</button>
+    <button data-view="guide" class="nav-item">Guide</button>
+  </nav>
+  <div class="arj-menu-foot">
+    <nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav>
+    <p class="arj-copy">© A.R.J</p>
+  </div>
+</aside>
+
+<main id="main">
+  <!-- HISTORY -->
+  <section id="view-history" class="view is-active" aria-label="Clipboard history">
+    <div class="toolbar">
+      <input id="searchInput" type="search" maxlength="200" placeholder="Search history…  (Ctrl+K)" aria-label="Search history" autocomplete="off">
+      <select id="sortSelect" aria-label="Sort history">
+        <option value="recent">Newest first</option>
+        <option value="pinned">Pinned first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="largest">Largest first</option>
+        <option value="alpha">A to Z</option>
+      </select>
+      <label class="check"><input id="pinnedOnly" type="checkbox"> Pinned only</label>
+      <button id="clearBtn" class="btn btn-danger">Clear history</button>
+    </div>
+    <div id="categoryChips" class="chips" role="tablist" aria-label="Categories"></div>
+    <p id="historyCount" class="muted count-line"></p>
+    <div id="historyList" class="card-list" tabindex="0" aria-label="History items"></div>
+  </section>
+
+  <!-- SNIPPETS -->
+  <section id="view-snippets" class="view" aria-label="Snippets">
+    <h2>Snippets</h2>
+    <p class="muted">Reusable text you copy often. Variables <code>{{date}}</code>, <code>{{time}}</code>, <code>{{datetime}}</code> and <code>{{clipboard}}</code> are filled in when you copy.</p>
+    <form id="snippetForm" class="panel" autocomplete="off">
+      <input id="snippetId" type="hidden">
+      <div class="form-row">
+        <label>Title <input id="snippetTitle" maxlength="120" required placeholder="e.g. Meeting reply"></label>
+        <label>Category
+          <select id="snippetCategory">
+            <option value="work">Work</option>
+            <option value="personal" selected>Personal</option>
+            <option value="important">Important</option>
+            <option value="later">Later</option>
+          </select>
+        </label>
+      </div>
+      <label>Text <textarea id="snippetText" rows="4" required placeholder="Snippet text…"></textarea></label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="snippetSaveBtn">Save snippet</button>
+        <button type="button" class="btn btn-ghost" id="snippetCancelBtn" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <input id="snippetSearch" type="search" maxlength="200" placeholder="Search snippets…" aria-label="Search snippets" autocomplete="off">
+    <div id="snippetList" class="card-list grow" tabindex="0" aria-label="Snippet items"></div>
+  </section>
+
+  <!-- TRANSFORM -->
+  <section id="view-transform" class="view" aria-label="Transform text">
+    <h2>Transform</h2>
+    <p class="muted">Clean up and reformat text offline. Nothing leaves this device.</p>
+    <div class="transform-grid">
+      <div class="panel">
+        <label>Input <textarea id="transformInput" rows="8" placeholder="Paste or type text…"></textarea></label>
+        <p id="transformStats" class="muted"></p>
+        <div class="form-actions">
+          <button id="transformFromClipboard" class="btn btn-ghost">Use clipboard</button>
+          <button id="transformClear" class="btn btn-ghost">Clear</button>
+        </div>
+      </div>
+      <div class="panel">
+        <label>Output <textarea id="transformOutput" rows="8" readonly placeholder="Result appears here…"></textarea></label>
+        <p id="transformError" class="error" role="alert"></p>
+        <div class="form-actions">
+          <button id="transformCopy" class="btn btn-primary">Copy result</button>
+          <button id="transformSave" class="btn btn-ghost">Save to history</button>
+          <button id="transformSwap" class="btn btn-ghost">Use as input</button>
+        </div>
+      </div>
+    </div>
+    <div id="transformButtons" class="transform-buttons" aria-label="Transforms"></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="view-stats" class="view" aria-label="Statistics">
+    <h2>Stats</h2>
+    <div id="statsGrid" class="stats-grid"></div>
+    <h3>By category</h3>
+    <div id="statsCategories" class="panel"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="view" aria-label="Settings">
+    <h2>Settings</h2>
+    <form id="settingsForm" class="panel" autocomplete="off">
+      <label>Maximum history items (10–2000)
+        <input id="setMaxItems" type="number" min="10" max="2000" step="10">
+      </label>
+      <label>Clipboard check interval, milliseconds (250–10000)
+        <input id="setPoll" type="number" min="250" max="10000" step="50">
+      </label>
+      <label>Maximum text length per item (1000–500000)
+        <input id="setMaxText" type="number" min="1000" max="500000" step="1000">
+      </label>
+      <label class="check"><input id="setCaptureImages" type="checkbox"> Capture copied images</label>
+      <label class="check"><input id="setDedupe" type="checkbox"> Merge duplicates (move to top instead of repeating)</label>
+      <label class="check"><input id="setKeepPinned" type="checkbox"> Keep pinned items when clearing history</label>
+      <label class="check"><input id="setPaused" type="checkbox"> Pause clipboard capture</label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save settings</button>
+      </div>
+      <p class="muted">Pinned items are never removed automatically when the item or 128 MiB size limit is reached; the oldest unpinned items go first.</p>
+    </form>
+    <div class="panel">
+      <h3>Backup</h3>
+      <p class="muted">Export history, snippets and settings as JSON, or import a previous export. Imported files are validated before anything is added.</p>
+      <div class="form-actions">
+        <button id="exportBtn" class="btn btn-primary">Export JSON</button>
+        <button id="importMergeBtn" class="btn btn-ghost">Import (merge)</button>
+        <button id="importReplaceBtn" class="btn btn-danger">Import (replace all)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="view-guide" class="view guide" aria-label="Guide">
+    <h2>Guide</h2>
+    <h3>How capture works</h3>
+    <p>ARJO Clip checks the system clipboard at the interval set in Settings and stores new text and images in a local history on this device. Nothing is sent anywhere. Copying the same content again moves it to the top instead of duplicating it. Pause capture any time from the top bar when you copy something private. Whatever is on the clipboard when you resume, or when the app starts, is not captured — only what you copy afterwards.</p>
+    <h3>History</h3>
+    <p>Search with the search box, filter by category chips (text, links, email, code, numbers, colors, paths, images, or your own work / personal / important / later labels), and sort newest, pinned first, oldest, largest, or A to Z. Each item can be copied back, pinned so it is never auto-removed, re-categorized, sent to Transform, or deleted. Deleting offers Undo for a few seconds. Clear history asks first and can keep pinned items.</p>
+    <h3>Snippets</h3>
+    <p>Save reusable text with a title. In snippet text, <code>{{date}}</code>, <code>{{time}}</code>, <code>{{datetime}}</code> and <code>{{clipboard}}</code> are replaced with live values when you copy the snippet.</p>
+    <h3>Transform</h3>
+    <p>Reformat text offline: case changes, slug / snake / camel / kebab case, sorting and de-duplicating lines, extracting links, emails or numbers, stripping HTML, pretty-printing or minifying JSON, Base64 and URL encode/decode, bullet and numbered lists, and more. Copy the result or save it to history.</p>
+    <h3>Backup</h3>
+    <p>Settings → Backup exports everything as one JSON file. Import can merge into your current history (duplicates are skipped) or replace it entirely. Corrupt files, or files over the 192 MiB import limit, are rejected without changing your data. Total history size is capped at 128 MiB (oldest unpinned items go first; pinned items are never removed automatically).</p>
+    <h3>Keyboard shortcuts</h3>
+    <ul>
+      <li><kbd>Ctrl</kbd>+<kbd>K</kbd> — search history</li>
+      <li><kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>9</kbd> — copy the 1st…9th visible history item</li>
+      <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> — pause / resume capture</li>
+      <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> — show / hide ARJO Clip (system-wide, when the desktop allows it)</li>
+      <li><kbd>M</kbd> — open / close the menu</li>
+      <li><kbd>Esc</kbd> — close menu or dialog</li>
+    </ul>
+    <h3>Privacy</h3>
+    <p>History, snippets and settings are stored in one local file in your user data folder with owner-only permissions. There are no accounts, no analytics and no network requests. The three round links at the bottom open in your browser only when you click them.</p>
+  </section>
+</main>
+
+<div id="confirmModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-card">
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p id="confirmText"></p>
+    <div class="form-actions">
+      <button id="confirmYes" class="btn btn-danger">Yes</button>
+      <button id="confirmNo" class="btn btn-ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+<footer class="arj-footer">
+  <nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="../assets/arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="../assets/arj-donate.webp" alt=""></a></nav>
+  <p class="arj-copy">© A.R.J</p>
+</footer>
+
+<script src="core.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>
